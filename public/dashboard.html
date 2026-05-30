@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>SkillSwap Dashboard</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#2A363B;
+color:white;
+}
+
+/* HEADER */
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 40px;
+background:#1f2a2e;
+}
+
+.header h1{
+color:#FECEAB;
+}
+
+.logout{
+background:#E84A5F;
+border:none;
+padding:8px 15px;
+border-radius:6px;
+color:white;
+cursor:pointer;
+}
+
+.logout:hover{
+background:#FF847C;
+}
+
+/* MAIN AREA */
+
+.container{
+width:90%;
+max-width:1000px;
+margin:auto;
+margin-top:30px;
+}
+
+/* MESSAGE */
+
+#message{
+background:#99B898;
+color:#2A363B;
+padding:10px;
+border-radius:6px;
+margin-bottom:20px;
+text-align:center;
+font-weight:bold;
+}
+
+/* ADD SKILL BOX */
+
+.add-skill{
+background:#99B898;
+padding:25px;
+border-radius:10px;
+margin-bottom:30px;
+color:#2A363B;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:none;
+border-radius:6px;
+}
+
+/* BUTTON */
+
+button{
+background:#FF847C;
+border:none;
+padding:10px 15px;
+border-radius:6px;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#E84A5F;
+}
+
+/* SKILLS GRID */
+
+.skills-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+/* SKILL CARD */
+
+.skill-card{
+background:#99B898;
+padding:20px;
+border-radius:10px;
+color:#2A363B;
+transition:0.3s;
+}
+
+.skill-card:hover{
+transform:scale(1.05);
+}
+
+/* TITLE */
+
+.skill-title{
+font-size:18px;
+font-weight:bold;
+color:#2A363B;
+margin-bottom:10px;
+}
+
+/* TEACHER */
+
+.teacher{
+margin-bottom:10px;
+}
+
+/* LEARN BUTTON */
+
+.learn-btn{
+background:#FF847C;
+}
+
+.learn-btn:hover{
+background:#E84A5F;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+<h1>SkillSwap Dashboard</h1>
+
+<a href="/logout">
+<button class="logout">Logout</button>
+</a>
+
+</div>
+
+<div class="container">
+
+<p id="message"></p>
+
+<!-- ADD SKILL -->
+
+<div class="add-skill">
+
+<h2>Add Your Skill</h2>
+
+<form action="/add-skill" method="POST">
+
+<input type="text" name="title" placeholder="Skill Title" required>
+
+<textarea name="description" placeholder="Skill Description"></textarea>
+
+<button type="submit">Add Skill</button>
+
+</form>
+
+</div>
+
+<h2>Available Skills</h2>
+
+<div class="skills-grid" id="skills"></div>
+
+</div>
+
+<script>
+
+/* MESSAGE DISPLAY */
+
+const params = new URLSearchParams(window.location.search);
+
+if (params.get("message") === "request_sent") {
+document.getElementById("message").innerText =
+"Request has been sent to the teacher!";
+}
+
+/* LOAD SKILLS */
+
+async function loadSkills(){
+
+const res = await fetch("/skills");
+const skills = await res.json();
+
+let html="";
+
+skills.forEach(skill=>{
+
+html += `
+<div class="skill-card">
+
+<div class="skill-title">${skill.title}</div>
+
+<p>${skill.description}</p>
+
+<p class="teacher"><b>Teacher:</b> ${skill.name}</p>
+
+<form action="/request/${skill.id}" method="POST">
+
+<button class="learn-btn">Learn Skill</button>
+
+</form>
+
+</div>
+`;
+
+});
+
+document.getElementById("skills").innerHTML = html;
+
+}
+
+loadSkills();
+
+</script>
+
+</body>
+</html>
